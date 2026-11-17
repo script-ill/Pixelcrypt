@@ -1,0 +1,127 @@
+"""EXIF/metadata method tests — including pixel-integrity proof."""
+import os
+import numpy as np
+import pytest
+from PIL import Image
+
+from pixelcrypt.methods import get_method, methods_for
+from pixelcrypt.config import Config
+from pixelcrypt.exceptions import CapacityError, MediaError
+
+
+@pytest.fixture
+def cover_png(tmp_path):
+    arr = (np.random.rand(64, 64, 3) * 255).astype("uint8")
+    p = tmp_path / "cover.png"
+    Image.fromarray(arr, "RGB").save(p)
+    return str(p)
+
+
+@pytest.fixture
+def cover_jpg(tmp_path):
+    arr = (np.random.rand(64, 64, 3) * 255).astype("uint8")
+    p = tmp_path / "cover.jpg"
+    Image.fromarray(arr, "RGB").save(p, quality=90)
+    return str(p)
+
+
+def _bits(data: bytes) -> list[int]:
+    return [int(b) for byte in data for b in f"{byte:08b}"]
+
+
+def test_registration():
+    assert "exif" in methods_for("x.png")
+    assert "exif" in methods_for("x.jpg")
+
+
+def test_png_roundtrip(cover_png, tmp_path):
+    m = get_method("exif")
+    payload = os.urandom(512)
+    out = str(tmp_path / "stego.png")
+    m.embed(cover_png, _bits(payload), Config(), out)
+    assert m.extract(out, len(payload) * 8, Config()) == payload
+
+
+def test_jpeg_roundtrip(cover_jpg, tmp_path):
+    m = get_method("exif")
+    payload = os.urandom(512)
+    out = str(tmp_path / "stego.jpg")
+    m.embed(cover_jpg, _bits(payload), Config(), out)
+    assert m.extract(out, len(payload) * 8, Config()) == payload
+
+
+def test_png_pixels_untouched(cover_png, tmp_path):
+    """The whole point of metadata stego: zero pixel change."""
+    m = get_method("exif")
+    out = str(tmp_path / "stego.png")
+    m.embed(cover_png, _bits(os.urandom(256)), Config(), out)
+    a = np.array(Image.open(cover_png))
+    b = np.array(Image.open(out))
+    assert np.array_equal(a, b)
+
+
+def test_jpeg_pixels_untouched(cover_jpg, tmp_path):
+    """COM segment insertion must not alter entropy-coded image data."""
+    m = get_method("exif")
+    out = str(tmp_path / "stego.jpg")
+    m.embed(cover_jpg, _bits(os.urandom(256)), Config(), out)
+    # byte-identical after stripping the injected segment
+    assert m._strip_pc5_com(open(out, "rb").read()) == open(cover_jpg, "rb").read()
+
+
+def test_existing_metadata_preserved_png(tmp_path):
+    from PIL import PngImagePlugin
+    p = tmp_path / "meta.png"
+    info = PngImagePlugin.PngInfo()
+    info.add_text("Author", "r3plicant")
+    info.add_text("Comment", "keep me")
+    Image.fromarray(np.zeros((32, 32, 3), "uint8")).save(p, pnginfo=info)
+
+    m = get_method("exif")
+    out = str(tmp_path / "stego.png")
+    m.embed(str(p), _bits(b"payload"), Config(), out)
+    img = Image.open(out)
+    assert img.info.get("Author") == "r3plicant"
+    assert img.info.get("Comment") == "keep me"
+    assert "pixelcrypt-v5" in img.info
+
+
+def test_reembed_replaces_old_payload(cover_png, tmp_path):
+    m = get_method("exif")
+    once = str(tmp_path / "a.png")
+    twice = str(tmp_path / "b.png")
+    m.embed(cover_png, _bits(b"first-value-1234"), Config(), once)
+    m.embed(once, _bits(b"second-value"), Config(), twice)
+    got = m.extract(twice, 12 * 8, Config())
+    assert got == b"second-value"
+
+
+def test_jpeg_single_com_segment(cover_jpg, tmp_path):
+    """Re-embedding must not accumulate COM segments."""
+    m = get_method("exif")
+    a = str(tmp_path / "a.jpg"); b = str(tmp_path / "b.jpg")
+    m.embed(cover_jpg, _bits(b"aaaaaaaa"), Config(), a)
+    m.embed(a, _bits(b"bbbbbbbb"), Config(), b)
+    data = open(b, "rb").read()
+    assert data.count(b"\xff\xfe") == 1
+
+
+def test_capacity_overflow(cover_png, tmp_path):
+    m = get_method("exif")
+    with pytest.raises(CapacityError):
+        m.embed(cover_png, [1] * (60_001 * 8), Config(), str(tmp_path / "x.png"))
+
+
+def test_extract_from_clean_file_raises(cover_png):
+    m = get_method("exif")
+    with pytest.raises(MediaError):
+        m.extract(cover_png, 64, Config())
+
+
+def test_binary_payload_with_null_bytes(cover_png, tmp_path):
+    """base64 wrapping must survive 0x00 and 0xFF payloads."""
+    m = get_method("exif")
+    payload = bytes(range(256))
+    out = str(tmp_path / "stego.png")
+    m.embed(cover_png, _bits(payload), Config(), out)
+    assert m.extract(out, len(payload) * 8, Config()) == payload

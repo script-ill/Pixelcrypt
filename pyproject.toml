@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pixelcrypt"
+version = "0.1.0"
+description = "A modular steganography and file-protection toolkit."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+  "Pillow",
+  "numpy==1.26.4",
+  "cryptography>=41.0",
+  "opencv-python==4.11.0.86",
+  "PyQt6",
+  "argon2-cffi",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-cov", "ruff", "mypy", "bandit"]
+
+[project.scripts]
+pixelcrypt = "pixelcrypt.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["pixelcrypt*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

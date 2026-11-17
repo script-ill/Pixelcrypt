@@ -1,0 +1,1 @@
+"""Motion-vector stego — placeholder. Real implementation pending."""
