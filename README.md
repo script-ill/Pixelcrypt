@@ -626,5 +626,23 @@ Built with Python, curiosity, experimentation, and a passion for cybersecurity.
 
 ---
 
-\<p align="center">   \<strong>PIXELCRYPT\</strong>   \<br/>   \<em>Hide in Plain Sight. Protect What Matters.\</em>   \<br/>\<br/>   \<code>Privacy • Security • Innovation\</code> \</p>
+
+---
+
+<div align="center">
+
+## ⚡ PixelCrypt
+
+**Engineered for Privacy. Built for Possibility.**
+
+Developed by **Imin** · Independent Developer
+
+[GitHub](https://github.com/script-ill) · [Repository](https://github.com/script-ill/pixelcrypt)
+
+<sub>© 2026 Imin. All rights reserved.</sub>
+
+**HIDE IN PLAIN SIGHT. 🔐**
+
+</div>
+
 
