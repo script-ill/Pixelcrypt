@@ -1,10 +1,25 @@
+
+<div align="center">
+
 # ⚡ PixelCrypt
 
-### Hide in Plain Sight. Protect What Matters.
+### HIDE IN PLAIN SIGHT. PROTECT WHAT MATTERS.
 
-\<p align="center">   \<strong>A Modular Multi-Media Steganography & File Protection Toolkit\</strong> \</p>
+**A Modular Multi-Media Steganography & File Protection Toolkit**
 
-\<p align="center">   \<code>IMAGE\</code> · \<code>AUDIO\</code> · \<code>VIDEO\</code> · \<code>TEXT\</code> · \<code>CRYPTOGRAPHY\</code> \</p>
+[![Python](https://img.shields.io/badge/Python-3.10+-blue?logo=python&logoColor=white)](https://python.org)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/Version-5.0.0-purple)](#)
+[![Security](https://img.shields.io/badge/Security-AES--256--GCM-red)](#)
+
+`IMAGE` · `AUDIO` · `VIDEO` · `TEXT` · `CRYPTOGRAPHY`
+
+---
+
+**Privacy isn't about hiding everything. It's about controlling what others can see.**
+
+</div>
+
 
 ---
 
