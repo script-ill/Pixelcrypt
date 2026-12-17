@@ -1,9 +1,14 @@
 
 <div align="center">
+<p align="center">
+  <img src="assets/logo.png" width="200" alt="Project Logo">
+</p>
 
-# ⚡ PixelCrypt
+<h1 align="center">PixelCrypt</h1>
 
-### HIDE IN PLAIN SIGHT. PROTECT WHAT MATTERS.
+<p align="center">
+  HIDE IN PLAIN SIGHT. PROTECT WHAT MATTERS.
+</p>
 
 **A Modular Multi-Media Steganography & File Protection Toolkit**
 
