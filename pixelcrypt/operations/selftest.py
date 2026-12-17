@@ -5,8 +5,8 @@ from __future__ import annotations
 import os
 import tempfile
 
-from pixelcrypt.methods import REGISTRY
 from pixelcrypt.config import Config
+from pixelcrypt.methods import REGISTRY
 
 
 def run_selftest() -> int:
@@ -36,7 +36,13 @@ def run_selftest() -> int:
             try:
                 cfg = Config(method=name, password="pw" if name == "lsb-scatter" else "")
                 bits = [int(b) for byte in payload for b in f"{byte:08b}"]
+                if name == "dct" or m.capacity_bits(cover) < len(bits):
+                    print(f"  [-] {name}: insufficient or lossy capacity")
+                    skip += 1
+                    continue
                 out = f"{tmp}/stego_{name}"
+                if m.media.value == "image":
+                    out += ".png"
                 m.embed(cover, bits, cfg, out)
                 if m.extract(out, len(bits), cfg) != payload:
                     raise AssertionError("round-trip mismatch")

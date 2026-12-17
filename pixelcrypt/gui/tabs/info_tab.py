@@ -1,11 +1,21 @@
 # pixelcrypt/gui/tabs/info_tab.py
 from __future__ import annotations
+
 from pathlib import Path
-from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLineEdit,
-                             QPushButton, QTableWidget, QTableWidgetItem)
+
 from PyQt6.QtGui import QColor
-from pixelcrypt.gui.workers import CapacityWorker
+from PyQt6.QtWidgets import (
+    QHBoxLayout,
+    QLineEdit,
+    QPushButton,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
+
 from pixelcrypt.gui.theme import ACCENT, TEXT_DIM
+from pixelcrypt.gui.workers import CapacityWorker
 
 
 class InfoTab(QWidget):

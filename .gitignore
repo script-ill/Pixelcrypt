@@ -35,3 +35,7 @@ Thumbs.db
 core
 core.*
 *.core
+!pixelcrypt/core/
+!pixelcrypt/core/**
+pixelcrypt/core/**/__pycache__/
+pixelcrypt/core/**/__pycache__/**

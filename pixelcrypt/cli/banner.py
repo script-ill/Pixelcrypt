@@ -5,14 +5,14 @@ import textwrap
 
 from pixelcrypt import __version__
 
-BANNER = r"""
+BANNER = rf"""
 ╔═══════════════════════════════════════════════════════════════════════════╗
-║  PIXELCRYPT v%s  —  IMAGE · AUDIO · VIDEO · TEXT  STEGANOGRAPHY SUITE
+║  PIXELCRYPT v{__version__}  —  IMAGE · AUDIO · VIDEO · TEXT  STEGANOGRAPHY SUITE
 ╠═══════════════════════════════════════════════════════════════════════════╣
 ║  CRYPTO:  AES-256-GCM · CHACHA20-POLY1305 · PBKDF2 · ARGON2ID · KEYFILE
 ║  INTERFACE: CLI · GUI · BATCH · INTERACTIVE · API
 ╚═══════════════════════════════════════════════════════════════════════════╝
-""" % __version__
+"""
 
 
 def print_banner() -> None:

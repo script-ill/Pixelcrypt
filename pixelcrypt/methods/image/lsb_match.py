@@ -6,16 +6,13 @@ value ±1 randomly. Histogram pairs stay naturally imbalanced.
 """
 from __future__ import annotations
 
-import random
-from typing import List
-
+from pixelcrypt.config import Config
+from pixelcrypt.constants import MediaType
+from pixelcrypt.exceptions import CapacityError
 from pixelcrypt.methods import register_method
 from pixelcrypt.methods.base import StegoMethod
-from pixelcrypt.constants import MediaType
-from pixelcrypt.config import Config
 from pixelcrypt.utils import dependencies as deps
 from pixelcrypt.utils.bits import bits_to_bytes
-from pixelcrypt.exceptions import CapacityError
 
 
 @register_method
@@ -31,7 +28,7 @@ class LSBMatchMethod(StegoMethod):
         from PIL import Image
         return int(np.array(Image.open(cover_path).convert("RGB")).size)
 
-    def embed(self, cover_path: str, bits: List[int], cfg: Config,
+    def embed(self, cover_path: str, bits: list[int], cfg: Config,
               out_path: str) -> None:
         deps.require("PIL", "pillow"); deps.require("numpy", "numpy")
         import numpy as np
@@ -41,15 +38,16 @@ class LSBMatchMethod(StegoMethod):
         if len(bits) > len(flat):
             raise CapacityError(f"Payload needs {len(bits)} bits, capacity {len(flat)}")
 
-        rng = random.Random(cfg.password or "pixelcrypt-lsbm")
         target = np.asarray(bits, dtype=np.uint8)
         region = flat[:len(bits)]
 
-        mismatch = region & 1 != target
-        plus_or_minus = np.array([rng.choice((-1, 1)) for _ in range(int(mismatch.sum()))],
-                                 dtype=np.int16)
+        mismatch = (region & 1) != target
         region = region.astype(np.int16)
-        region[mismatch] += plus_or_minus
+        region[mismatch] = np.where(
+            target[mismatch] == 0,
+            region[mismatch] - 1,
+            region[mismatch] + 1,
+        )
         np.clip(region, 0, 255, out=region)
         flat[:len(bits)] = region.astype(np.uint8)
 

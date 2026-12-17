@@ -3,16 +3,25 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLineEdit,
-                             QComboBox, QPushButton, QLabel, QCheckBox,
-                             QFileDialog, QRadioButton, QGroupBox)
-from PyQt6.QtCore import QThread
+from PyQt6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QFileDialog,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QRadioButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from pixelcrypt.config import Config
-from pixelcrypt.methods import REGISTRY
-from pixelcrypt.gui.workers import EncodeWorker, CapacityWorker
-from pixelcrypt.gui.widgets.drop_area import DropArea
 from pixelcrypt.gui.widgets.capacity_meter import CapacityMeter
+from pixelcrypt.gui.widgets.drop_area import DropArea
+from pixelcrypt.gui.workers import CapacityWorker, EncodeWorker
+from pixelcrypt.methods import REGISTRY
 
 EXT_OUT = {"wav-lsb": ".wav", "wav-lsb2": ".wav", "echo": ".wav", "phase": ".wav",
            "video-frame": ".mp4", "text-zwc": ".txt", "text-ws": ".txt"}

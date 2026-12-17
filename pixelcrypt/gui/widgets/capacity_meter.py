@@ -1,9 +1,7 @@
 """Live capacity gauge — updates when cover/method changes."""
 from __future__ import annotations
 
-from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QProgressBar, QLabel,
-                             QHBoxLayout)
-from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QHBoxLayout, QLabel, QProgressBar, QVBoxLayout, QWidget
 
 from pixelcrypt.gui import theme
 

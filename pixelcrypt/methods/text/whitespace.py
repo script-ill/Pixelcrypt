@@ -5,14 +5,13 @@ trailing whitespace. Each line holds up to 7 bits.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import List
 
+from pixelcrypt.config import Config
+from pixelcrypt.constants import MediaType
+from pixelcrypt.exceptions import CapacityError, MediaError
 from pixelcrypt.methods import register_method
 from pixelcrypt.methods.base import StegoMethod
-from pixelcrypt.constants import MediaType
-from pixelcrypt.config import Config
 from pixelcrypt.utils.bits import bits_to_bytes
-from pixelcrypt.exceptions import CapacityError, MediaError
 
 _SPACE = " "   # 0
 _TAB = "\t"    # 1
@@ -33,7 +32,7 @@ class WhitespaceMethod(StegoMethod):
         lines = p.read_text(encoding="utf-8", errors="ignore").splitlines()
         return len(lines) * _MAX_PER_LINE
 
-    def embed(self, cover_path: str, bits: List[int], cfg: Config,
+    def embed(self, cover_path: str, bits: list[int], cfg: Config,
               out_path: str) -> None:
         p = Path(cover_path)
         if not p.is_file():
@@ -44,7 +43,7 @@ class WhitespaceMethod(StegoMethod):
                 f"Payload needs {len(bits)} bits, text holds {len(lines) * _MAX_PER_LINE}")
 
         bi = 0
-        out: List[str] = []
+        out: list[str] = []
         for line in lines:
             if bi >= len(bits):
                 out.append(line)
@@ -61,7 +60,7 @@ class WhitespaceMethod(StegoMethod):
         p = Path(stego_path)
         if not p.is_file():
             raise MediaError(f"Text file not found: {stego_path}")
-        bits: List[int] = []
+        bits: list[int] = []
         for line in p.read_text(encoding="utf-8", errors="ignore").splitlines():
             stripped = line.rstrip()
             suffix = line[len(stripped):]

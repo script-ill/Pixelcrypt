@@ -52,7 +52,7 @@ def analyze_audio(original: str, stego: str) -> dict:
     with wave.open(original, "rb") as w:
         op, of = w.getparams(), w.readframes(w.getnframes())
     with wave.open(stego, "rb") as w:
-        sp, sf = w.readframes(w.getnframes())
+        _sp, sf = w.readframes(w.getnframes())
     n = min(len(of), len(sf))
     diffs = [abs(a - b) for a, b in zip(of[:n], sf[:n])]
     lsb_altered = sum(1 for a, b in zip(of[:n], sf[:n]) if (a & 1) != (b & 1))

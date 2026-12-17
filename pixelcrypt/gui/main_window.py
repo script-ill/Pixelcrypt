@@ -1,20 +1,28 @@
 """MainWindow — cyberdeck shell: header, tabs, live console, status bar."""
 from __future__ import annotations
 
-from PyQt6.QtWidgets import (QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
-                             QTabWidget, QLabel, QStatusBar, QSplitter,
-                             QMessageBox, QFrame)
-from PyQt6.QtCore import Qt, QTimer, QDateTime
-from PyQt6.QtGui import QFont
+from PyQt6.QtCore import QDateTime, Qt, QTimer
+from PyQt6.QtWidgets import (
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QMainWindow,
+    QMessageBox,
+    QSplitter,
+    QStatusBar,
+    QTabWidget,
+    QVBoxLayout,
+    QWidget,
+)
 
 from pixelcrypt.gui import theme
+from pixelcrypt.gui.tabs.analyze_tab import AnalyzeTab
+from pixelcrypt.gui.tabs.decode_tab import DecodeTab
+from pixelcrypt.gui.tabs.destroy_tab import DestroyTab
+from pixelcrypt.gui.tabs.encode_tab import EncodeTab
+from pixelcrypt.gui.tabs.info_tab import InfoTab
 from pixelcrypt.gui.widgets.log_output import LogOutput
 from pixelcrypt.gui.widgets.pipeline_view import PipelineView
-from pixelcrypt.gui.tabs.encode_tab import EncodeTab
-from pixelcrypt.gui.tabs.decode_tab import DecodeTab
-from pixelcrypt.gui.tabs.analyze_tab import AnalyzeTab
-from pixelcrypt.gui.tabs.destroy_tab import DestroyTab
-from pixelcrypt.gui.tabs.info_tab import InfoTab
 
 
 class MainWindow(QMainWindow):

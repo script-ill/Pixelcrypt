@@ -1,8 +1,8 @@
 """Crypto layer — pluggable AEAD backends + KDF."""
-from pixelcrypt.crypto.base import CryptoBackend
 from pixelcrypt.crypto.aes_gcm import AESGCMBackend, Argon2AESGCMBackend
+from pixelcrypt.crypto.base import CryptoBackend
 from pixelcrypt.crypto.chacha20 import ChaChaBackend
-from pixelcrypt.crypto.kdf import derive_key, derive_key_pbkdf2, derive_key_argon2
+from pixelcrypt.crypto.kdf import derive_key, derive_key_argon2, derive_key_pbkdf2
 from pixelcrypt.crypto.keygen import generate_keyfile, generate_password, load_keyfile
 
 CRYPTO_BACKENDS: dict[str, CryptoBackend] = {}
@@ -29,8 +29,17 @@ for _cls in (AESGCMBackend, ChaChaBackend, Argon2AESGCMBackend):
     register_crypto(_cls())
 
 __all__ = [
-    "CryptoBackend", "CRYPTO_BACKENDS", "register_crypto", "get_backend",
-    "AESGCMBackend", "ChaChaBackend", "Argon2AESGCMBackend",
-    "derive_key", "derive_key_pbkdf2", "derive_key_argon2",
-    "generate_keyfile", "generate_password", "load_keyfile",
+    "CRYPTO_BACKENDS",
+    "AESGCMBackend",
+    "Argon2AESGCMBackend",
+    "ChaChaBackend",
+    "CryptoBackend",
+    "derive_key",
+    "derive_key_argon2",
+    "derive_key_pbkdf2",
+    "generate_keyfile",
+    "generate_password",
+    "get_backend",
+    "load_keyfile",
+    "register_crypto",
 ]

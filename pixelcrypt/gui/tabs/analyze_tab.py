@@ -1,9 +1,19 @@
 # pixelcrypt/gui/tabs/analyze_tab.py
 from __future__ import annotations
+
 from pathlib import Path
-from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLineEdit,
-                             QPushButton, QLabel, QTextEdit, QComboBox, QGroupBox)
-from pixelcrypt.gui.workers import SteganalyzeWorker, AnalyzeWorker
+
+from PyQt6.QtWidgets import (
+    QGroupBox,
+    QHBoxLayout,
+    QLineEdit,
+    QPushButton,
+    QTextEdit,
+    QVBoxLayout,
+    QWidget,
+)
+
+from pixelcrypt.gui.workers import AnalyzeWorker, SteganalyzeWorker
 
 
 class AnalyzeTab(QWidget):

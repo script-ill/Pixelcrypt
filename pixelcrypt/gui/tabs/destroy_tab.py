@@ -1,8 +1,16 @@
 # pixelcrypt/gui/tabs/destroy_tab.py
 from __future__ import annotations
-from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QTextEdit,
-                             QPushButton, QSpinBox, QLabel, QMessageBox)
-from pixelcrypt.gui.theme import RED
+
+from PyQt6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QMessageBox,
+    QPushButton,
+    QSpinBox,
+    QTextEdit,
+    QVBoxLayout,
+    QWidget,
+)
 
 
 class DestroyTab(QWidget):

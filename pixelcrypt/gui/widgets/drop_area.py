@@ -1,8 +1,8 @@
 """Drag & drop target with glow-on-hover."""
 from __future__ import annotations
 
+from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import QLabel
-from PyQt6.QtCore import pyqtSignal
 
 from pixelcrypt.gui import theme
 

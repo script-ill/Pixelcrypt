@@ -1,10 +1,16 @@
 """Pipeline view — steps appear live as the worker reports them."""
 from __future__ import annotations
 
-from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QLabel, QTreeWidget,
-                             QTreeWidgetItem, QHBoxLayout, QPushButton)
-from PyQt6.QtGui import QFont, QColor
-from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QColor, QFont
+from PyQt6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QTreeWidget,
+    QTreeWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
 
 from pixelcrypt.gui import theme
 

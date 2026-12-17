@@ -1,15 +1,14 @@
 # pixelcrypt/utils/bits.py
 """Bit-level primitives shared by every stego method."""
 import random
-from typing import List
 
 
-def bytes_to_bits(data: bytes) -> List[int]:
+def bytes_to_bits(data: bytes) -> list[int]:
     """Expand bytes to a flat list of bits, MSB-first per byte."""
     return [(byte >> i) & 1 for byte in data for i in range(7, -1, -1)]
 
 
-def bits_to_bytes(bits: List[int]) -> bytes:
+def bits_to_bytes(bits: list[int]) -> bytes:
     """Pack a bit list back to bytes. Trailing bits < 8 are discarded."""
     out = bytearray()
     for i in range(0, len(bits) - (len(bits) % 8), 8):
@@ -20,7 +19,7 @@ def bits_to_bytes(bits: List[int]) -> bytes:
     return bytes(out)
 
 
-def prng_permutation(length: int, seed: str) -> List[int]:
+def prng_permutation(length: int, seed: str) -> list[int]:
     """Deterministic Fisher–Yates permutation from a string seed."""
     rng = random.Random(seed)
     perm = list(range(length))

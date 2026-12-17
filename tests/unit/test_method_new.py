@@ -1,13 +1,14 @@
 """Round-trip tests for all Phase 5 methods."""
 import os
-import struct
 import wave
+from pathlib import Path
+
 import numpy as np
 import pytest
 from PIL import Image
 
-from pixelcrypt.methods import get_method
 from pixelcrypt.config import Config
+from pixelcrypt.methods import get_method
 
 
 @pytest.fixture

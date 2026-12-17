@@ -8,7 +8,7 @@ from pixelcrypt.config import Config
 
 @pytest.fixture
 def cover_wav(tmp_path):
-    sr = 16000
+    sr = 65536
     p = tmp_path / "cover.wav"
     # tonal content (sine + noise) — phase coding needs non-silent audio
     t = np.arange(sr) / sr
@@ -21,7 +21,7 @@ def cover_wav(tmp_path):
 
 def test_phase_roundtrip(cover_wav, tmp_path):
     m = get_method("phase")
-    payload = b"\xa5\x3c"                       # 16 bits → 16 segments
+    payload = b"\xa5\x3c"
     bits = [int(b) for byte in payload for b in f"{byte:08b}"]
     out = str(tmp_path / "stego.wav")
     m.embed(cover_wav, bits, Config(), out)
@@ -41,4 +41,4 @@ def test_phase_low_distortion(cover_wav, tmp_path):
 
 def test_phase_capacity(cover_wav):
     m = get_method("phase")
-    assert m.capacity_bits(cover_wav) == 16000 // 4096
+    assert m.capacity_bits(cover_wav) == 65536 // 4096

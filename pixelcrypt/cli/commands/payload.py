@@ -1,11 +1,10 @@
 """Payload commands: encode, decode, verify."""
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 from pixelcrypt.config import Config
-from pixelcrypt.core import encode, decode, verify
+from pixelcrypt.core import decode, encode, verify
 from pixelcrypt.exceptions import PixelCryptError
 
 
@@ -38,13 +37,13 @@ def encode_cmd(args) -> int:
         print("  [!] Provide exactly one of --message or --file")
         return 2
     if args.message:
-        data, source = args.message.encode("utf-8"), "text_message"
+        data = args.message.encode("utf-8")
     else:
         p = Path(args.file)
         if not p.is_file():
             print(f"  [!] Payload file not found: {args.file}")
             return 2
-        data, source = p.read_bytes(), str(p)
+        data = p.read_bytes()
 
     cfg = _cfg_from_args(args)
     try:
@@ -75,10 +74,10 @@ def decode_cmd(args) -> int:
     else:
         try:
             text = result.payload.decode("utf-8")
-            print(f"\n  ╔══ MESSAGE ═══════════════════════════╗")
+            print("\n  ╔══ MESSAGE ═══════════════════════════╗")
             for line in text.splitlines() or [""]:
                 print(f"  ║  {line}")
-            print(f"  ╚══════════════════════════════════════╝")
+            print("  ╚══════════════════════════════════════╝")
         except UnicodeDecodeError:
             print(f"\n  [i] Binary payload ({len(result.payload):,} bytes) — "
                   f"use --extract to save it.")

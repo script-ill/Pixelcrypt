@@ -18,14 +18,13 @@ from __future__ import annotations
 import base64
 import struct
 from pathlib import Path
-from typing import List
 
+from pixelcrypt.config import Config
+from pixelcrypt.constants import MediaType
+from pixelcrypt.exceptions import CapacityError, MediaError
 from pixelcrypt.methods import register_method
 from pixelcrypt.methods.base import StegoMethod
-from pixelcrypt.constants import MediaType
-from pixelcrypt.config import Config
 from pixelcrypt.utils.bits import bits_to_bytes, bytes_to_bits
-from pixelcrypt.exceptions import CapacityError, MediaError
 
 TAG_KEY = "pixelcrypt-v5"
 MAGIC = b"PC5:"
@@ -68,7 +67,7 @@ class EXIFMethod(StegoMethod):
         raise MediaError(f"exif method supports PNG/JPEG, not {ext}")
 
     # ── embed ──
-    def embed(self, cover_path: str, bits: List[int], cfg: Config,
+    def embed(self, cover_path: str, bits: list[int], cfg: Config,
               out_path: str) -> None:
         ext = Path(cover_path).suffix.lower()
         raw = bits_to_bytes(bits)

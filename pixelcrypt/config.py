@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, asdict, field
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 
@@ -31,7 +31,7 @@ class Config:
         Path(path).write_text(json.dumps(asdict(self), indent=2), encoding="utf-8")
 
     @classmethod
-    def from_json(cls, path: str) -> "Config":
+    def from_json(cls, path: str) -> Config:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         valid = {f for f in cls.__dataclass_fields__}   # ignore unknown keys
         return cls(**{k: v for k, v in data.items() if k in valid})

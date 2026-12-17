@@ -37,10 +37,11 @@ def chi_square_test(pixels_flat: list[int]) -> ChiSquareResult:
     stat = chi_square_pairs(pixels_flat)
     # Rule of thumb: fully-randomized LSBs → statistic ≈ number of pairs ≈ 128
     suspicious = stat < 100.0
+    label = "LOW — pairs equalized, LSB stego likely" if suspicious else "natural imbalance — likely clean"
+    detail = f"chi2={stat:.2f} ({label})"
     return ChiSquareResult(
         statistic=stat,
         p_values=[],
         suspicious=suspicious,
-        detail=(f"chi2={stat:.2f} ({'LOW — pairs equalized, LSB stego likely' if suspicious
-                 else 'natural imbalance — likely clean'})"),
+        detail=detail,
     )

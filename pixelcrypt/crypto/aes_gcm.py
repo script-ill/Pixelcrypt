@@ -5,7 +5,7 @@ import os
 
 from pixelcrypt.constants import NONCE_SIZE
 from pixelcrypt.crypto.base import CryptoBackend
-from pixelcrypt.crypto.kdf import derive_key_pbkdf2, derive_key_argon2
+from pixelcrypt.crypto.kdf import derive_key_argon2, derive_key_pbkdf2
 from pixelcrypt.exceptions import CryptoError
 
 

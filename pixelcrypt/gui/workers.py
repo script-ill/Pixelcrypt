@@ -74,7 +74,7 @@ class AnalyzeWorker(QThread):
 
     def run(self):
         try:
-            from pixelcrypt.analysis.compare import analyze_images, analyze_audio
+            from pixelcrypt.analysis.compare import analyze_audio, analyze_images
             fn = analyze_audio if self.kind == "audio" else analyze_images
             self.done.emit(fn(self.original, self.stego))
         except Exception as e:

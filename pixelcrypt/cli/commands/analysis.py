@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 def analyze_cmd(args) -> int:
-    from pixelcrypt.analysis.compare import analyze_images, analyze_audio
+    from pixelcrypt.analysis.compare import analyze_audio, analyze_images
     fn = analyze_audio if args.type == "audio" else analyze_images
     try:
         fn(args.original, args.stego)

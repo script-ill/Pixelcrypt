@@ -6,9 +6,9 @@ import inspect
 import logging
 import pkgutil
 
-from pixelcrypt.methods.base import StegoMethod
 from pixelcrypt.constants import MediaType
 from pixelcrypt.exceptions import MethodNotFoundError
+from pixelcrypt.methods.base import StegoMethod
 
 REGISTRY: dict[str, StegoMethod] = {}
 
@@ -57,5 +57,12 @@ def discover_plugins() -> int:
 
 discover_plugins()
 
-__all__ = ["StegoMethod", "REGISTRY", "register_method", "get_method",
-           "methods_for", "methods_by_media", "discover_plugins"]
+__all__ = [
+    "REGISTRY",
+    "StegoMethod",
+    "discover_plugins",
+    "get_method",
+    "methods_by_media",
+    "methods_for",
+    "register_method",
+]

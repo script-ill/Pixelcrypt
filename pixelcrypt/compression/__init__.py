@@ -1,8 +1,8 @@
 """Compression layer — pluggable compressors + stream auto-detection."""
 from pixelcrypt.compression.base import Compressor
-from pixelcrypt.compression.zlib_comp import ZlibCompressor
-from pixelcrypt.compression.lzma_comp import LZMACompressor
 from pixelcrypt.compression.bz2_comp import BZ2Compressor
+from pixelcrypt.compression.lzma_comp import LZMACompressor
+from pixelcrypt.compression.zlib_comp import ZlibCompressor
 from pixelcrypt.exceptions import CompressionError
 
 COMPRESSORS: dict[str, Compressor] = {}
@@ -43,6 +43,12 @@ for _cls in (ZlibCompressor, LZMACompressor, BZ2Compressor):
     register_compressor(_cls())
 
 __all__ = [
-    "Compressor", "COMPRESSORS", "register_compressor", "get_compressor",
-    "detect_compressor", "ZlibCompressor", "LZMACompressor", "BZ2Compressor",
+    "COMPRESSORS",
+    "BZ2Compressor",
+    "Compressor",
+    "LZMACompressor",
+    "ZlibCompressor",
+    "detect_compressor",
+    "get_compressor",
+    "register_compressor",
 ]

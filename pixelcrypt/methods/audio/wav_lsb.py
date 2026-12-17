@@ -2,14 +2,13 @@
 from __future__ import annotations
 
 import wave
-from typing import List
 
+from pixelcrypt.config import Config
+from pixelcrypt.constants import MediaType
+from pixelcrypt.exceptions import CapacityError, MediaError
 from pixelcrypt.methods import register_method
 from pixelcrypt.methods.base import StegoMethod
-from pixelcrypt.constants import MediaType
-from pixelcrypt.config import Config
 from pixelcrypt.utils.bits import bits_to_bytes
-from pixelcrypt.exceptions import CapacityError, MediaError
 
 
 @register_method
@@ -30,9 +29,8 @@ class WAVLSBMethod(StegoMethod):
         params, frames = self._read(cover_path)
         return len(frames) // params.sampwidth   # 1 bit per sample
 
-    def embed(self, cover_path: str, bits: List[int], cfg: Config, out_path: str) -> None:
+    def embed(self, cover_path: str, bits: list[int], cfg: Config, out_path: str) -> None:
         params, frames = self._read(cover_path)
-        step = params.sampwidth * params.nchannels
         sample_count = len(frames) // params.sampwidth
         if len(bits) > sample_count:
             raise CapacityError(f"Payload needs {len(bits)} bits, audio holds {sample_count}")

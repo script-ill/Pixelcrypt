@@ -5,6 +5,7 @@ Score 0–100: ≥60 stego likely, ≥30 suspicious, else likely clean.
 """
 from __future__ import annotations
 
+from itertools import pairwise
 from pathlib import Path
 
 from pixelcrypt.utils import dependencies as deps
@@ -67,7 +68,7 @@ def _audio(path: str) -> dict:
         frames = w.readframes(w.getnframes())
         sw = w.getsampwidth()
     bits = [frames[i * sw] & 1 for i in range(len(frames) // sw)]
-    flips = sum(1 for a, b in zip(bits, bits[1:]) if a != b)
+    flips = sum(1 for a, b in pairwise(bits) if a != b)
     ratio = flips / max(1, len(bits) - 1)
     score = 60 if ratio > 0.497 else 25 if ratio > 0.49 else 0
     result = _verdict(score, [f"lsb_run_ratio={ratio:.4f}"])
@@ -93,4 +94,4 @@ def print_steganalyze(path: str) -> None:
     for f in r["findings"]:
         print(f"  ║  {f}")
     print(f"  ║  Score: {r['score']}/100 → {r['verdict']}")
-    print(f"  ╚══════════════════════════════════════╝")
+    print("  ╚══════════════════════════════════════╝")

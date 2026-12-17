@@ -6,14 +6,13 @@ audio rather than speech where the noise floor is already high.
 from __future__ import annotations
 
 import wave
-from typing import List
 
+from pixelcrypt.config import Config
+from pixelcrypt.constants import MediaType
+from pixelcrypt.exceptions import CapacityError, MediaError
 from pixelcrypt.methods import register_method
 from pixelcrypt.methods.base import StegoMethod
-from pixelcrypt.constants import MediaType
-from pixelcrypt.config import Config
 from pixelcrypt.utils.bits import bits_to_bytes
-from pixelcrypt.exceptions import CapacityError, MediaError
 
 
 @register_method
@@ -34,7 +33,7 @@ class WAVLSB2Method(StegoMethod):
         params, frames = self._read(cover_path)
         return (len(frames) // params.sampwidth) * 2
 
-    def embed(self, cover_path: str, bits: List[int], cfg: Config,
+    def embed(self, cover_path: str, bits: list[int], cfg: Config,
               out_path: str) -> None:
         params, frames = self._read(cover_path)
         sample_count = len(frames) // params.sampwidth
@@ -59,7 +58,7 @@ class WAVLSB2Method(StegoMethod):
     def extract(self, stego_path: str, total_bits: int, cfg: Config) -> bytes:
         params, frames = self._read(stego_path)
         sample_count = len(frames) // params.sampwidth
-        bits: List[int] = []
+        bits: list[int] = []
         for i in range(0, sample_count * params.sampwidth, params.sampwidth):
             if len(bits) >= total_bits:
                 break

@@ -1,15 +1,13 @@
 """Bitplane embedding — configurable bit index, R+G channels only."""
 from __future__ import annotations
 
-from typing import List
-
+from pixelcrypt.config import Config
+from pixelcrypt.constants import MediaType
+from pixelcrypt.exceptions import CapacityError
 from pixelcrypt.methods import register_method
 from pixelcrypt.methods.base import StegoMethod
-from pixelcrypt.constants import MediaType
-from pixelcrypt.config import Config
 from pixelcrypt.utils import dependencies as deps
 from pixelcrypt.utils.bits import bits_to_bytes
-from pixelcrypt.exceptions import CapacityError
 
 
 @register_method
@@ -27,18 +25,22 @@ class BitplaneMethod(StegoMethod):
         h, w, _ = np.array(Image.open(cover_path).convert("RGB")).shape
         return h * w * 2
 
-    def embed(self, cover_path: str, bits: List[int], cfg: Config, out_path: str) -> None:
+    def embed(self, cover_path: str, bits: list[int], cfg: Config, out_path: str) -> None:
         deps.require("PIL", "pillow"); deps.require("numpy", "numpy")
         import numpy as np
         from PIL import Image
         arr = np.array(Image.open(cover_path).convert("RGB"))
         plane = max(0, min(7, cfg.plane))
         mask = np.uint8(0xFF ^ (1 << plane))
-        positions = arr[:, :, :2]                       # R and G only
-        flat = positions.ravel()
-        if len(bits) > len(flat):
-            raise CapacityError(f"Payload needs {len(bits)} bits, capacity {len(flat)}")
-        flat[:len(bits)] = (flat[:len(bits)] & mask) | (np.asarray(bits, dtype=np.uint8) << plane)
+        capacity = arr.shape[0] * arr.shape[1] * 2
+        if len(bits) > capacity:
+            raise CapacityError(f"Payload needs {len(bits)} bits, capacity {capacity}")
+        bit_values = np.asarray(bits, dtype=np.uint8)
+        for i, bit in enumerate(bit_values):
+            y, x_channel = divmod(i, arr.shape[1] * 2)
+            y_channel = x_channel // arr.shape[1]
+            x = x_channel % arr.shape[1]
+            arr[y, x, y_channel] = (arr[y, x, y_channel] & mask) | (int(bit) << plane)
         Image.fromarray(arr, "RGB").save(out_path, format="PNG", optimize=True)
 
     def extract(self, stego_path: str, total_bits: int, cfg: Config) -> bytes:
@@ -47,7 +49,13 @@ class BitplaneMethod(StegoMethod):
         from PIL import Image
         arr = np.array(Image.open(stego_path).convert("RGB"))
         plane = max(0, min(7, cfg.plane))
-        flat = arr[:, :, :2].ravel()
-        if total_bits > len(flat):
-            raise CapacityError(f"Requested {total_bits} bits, file holds {len(flat)}")
-        return bits_to_bytes(((flat[:total_bits] >> plane) & 1).tolist())
+        capacity = arr.shape[0] * arr.shape[1] * 2
+        if total_bits > capacity:
+            raise CapacityError(f"Requested {total_bits} bits, file holds {capacity}")
+        extracted: list[int] = []
+        for i in range(total_bits):
+            y, x_channel = divmod(i, arr.shape[1] * 2)
+            channel = x_channel // arr.shape[1]
+            x = x_channel % arr.shape[1]
+            extracted.append(int((arr[y, x, channel] >> plane) & 1))
+        return bits_to_bytes(extracted)

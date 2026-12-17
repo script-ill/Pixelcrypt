@@ -14,14 +14,13 @@ Trade-offs:
 from __future__ import annotations
 
 import wave
-from typing import List
 
+from pixelcrypt.config import Config
+from pixelcrypt.constants import MediaType
+from pixelcrypt.exceptions import CapacityError, MediaError
 from pixelcrypt.methods import register_method
 from pixelcrypt.methods.base import StegoMethod
-from pixelcrypt.constants import MediaType
-from pixelcrypt.config import Config
 from pixelcrypt.utils.bits import bits_to_bytes
-from pixelcrypt.exceptions import CapacityError, MediaError
 
 SEGMENT = 4096          # samples per embedded bit
 TARGET_PHASE_0 = 0.0            # bit 0 → phase diff 0
@@ -47,7 +46,7 @@ class PhaseCodingMethod(StegoMethod):
         total = len(frames) // (params.sampwidth * params.nchannels)
         return total // SEGMENT
 
-    def embed(self, cover_path: str, bits: List[int], cfg: Config,
+    def embed(self, cover_path: str, bits: list[int], cfg: Config,
               out_path: str) -> None:
         deps_guard()
         import numpy as np
@@ -64,8 +63,10 @@ class PhaseCodingMethod(StegoMethod):
             raise MediaError(f"phase method requires 16-bit PCM, got {sw * 8}-bit")
 
         # Decode interleaved samples → float per channel 0
-        raw = np.frombuffer(frames[:n_segments * frame_bytes], dtype="<i2")
-        chan = raw.reshape(n_segments, SEGMENT, nc)[:, :, 0].astype(np.float64)
+        raw = np.frombuffer(frames, dtype="<i2")
+        usable = raw.size - (raw.size % (SEGMENT * nc))
+        raw = raw[:usable]
+        chan = raw.reshape(-1, SEGMENT, nc)[:, :, 0].astype(np.float64)
 
         for seg_i, b in enumerate(bits):
             spectrum = np.fft.rfft(chan[seg_i])
@@ -78,7 +79,7 @@ class PhaseCodingMethod(StegoMethod):
             chan[seg_i] = np.fft.irfft(spectrum, n=SEGMENT)
 
         # write back all channels (channel 0 modified, others untouched)
-        out = raw.reshape(n_segments, SEGMENT, nc).copy()
+        out = raw.reshape(-1, SEGMENT, nc).copy()
         out[:, :, 0] = np.clip(np.round(chan), -32768, 32767).astype("<i2")
         with wave.open(out_path, "wb") as w:
             w.setparams(params)
@@ -94,7 +95,7 @@ class PhaseCodingMethod(StegoMethod):
         raw = np.frombuffer(frames[:n_segments * frame_bytes], dtype="<i2")
         chan = raw.reshape(n_segments, SEGMENT, nc)[:, :, 0].astype(np.float64)
 
-        bits: List[int] = []
+        bits: list[int] = []
         for seg_i in range(min(total_bits, n_segments)):
             spectrum = np.fft.rfft(chan[seg_i])
             phase_diff = np.angle(spectrum[1]) - np.angle(spectrum[0])

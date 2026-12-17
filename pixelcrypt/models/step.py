@@ -2,14 +2,23 @@
 from __future__ import annotations
 
 import json
-from typing import Dict, List
 
 from pixelcrypt.constants import StepCategory, StepPhase
 
 
 class StegoStep:
-    __slots__ = ("phase", "category", "step_num", "name", "description",
-                 "technical_detail", "data_in", "data_out", "algorithm", "complexity")
+    __slots__ = (
+        "algorithm",
+        "category",
+        "complexity",
+        "data_in",
+        "data_out",
+        "description",
+        "name",
+        "phase",
+        "step_num",
+        "technical_detail",
+    )
 
     def __init__(self, phase: StepPhase, category: StepCategory, step_num: int,
                  name: str, description: str, technical_detail: str,
@@ -34,7 +43,7 @@ class StegoStep:
                 f"     Algo     : {self.algorithm}\n"
                 f"     In/Out   : {self.data_in} → {self.data_out}")
 
-    def to_dict(self) -> Dict:
+    def to_dict(self) -> dict:
         return {
             "phase": self.phase.value, "category": self.category.value,
             "step": self.step_num, "name": self.name,
@@ -48,11 +57,11 @@ class StegoStep:
 class StepPipeline:
     def __init__(self, title: str = ""):
         self.title = title
-        self.steps: List[StegoStep] = []
+        self.steps: list[StegoStep] = []
 
     def add(self, phase: StepPhase, category: StepCategory, name: str,
             description: str, technical_detail: str, data_in: str = "",
-            data_out: str = "", algorithm: str = "", complexity: str = "") -> "StepPipeline":
+            data_out: str = "", algorithm: str = "", complexity: str = "") -> StepPipeline:
         self.steps.append(StegoStep(phase, category, len(self.steps) + 1, name,
                                     description, technical_detail,
                                     data_in, data_out, algorithm, complexity))

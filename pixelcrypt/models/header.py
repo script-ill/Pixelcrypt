@@ -13,18 +13,22 @@ import json
 import struct
 import time
 import zlib
-from typing import Dict, Optional, Tuple
 
-from pixelcrypt.constants import (MAGIC, VERSION, HEADER_FIXED_SIZE,
-                                  FLAG_ENCRYPTED, FLAG_COMPRESSED,
-                                  FLAG_META_ENCRYPTED)
+from pixelcrypt.constants import (
+    FLAG_COMPRESSED,
+    FLAG_ENCRYPTED,
+    FLAG_META_ENCRYPTED,
+    HEADER_FIXED_SIZE,
+    MAGIC,
+    VERSION,
+)
 from pixelcrypt.exceptions import HeaderError
 
 
 class StegoHeader:
     def __init__(self, method: str, encrypted: bool, compressed: bool,
                  cipher: str, kdf: str, compression: str = "zlib",
-                 meta_encrypted: bool = False, meta: Optional[Dict] = None,
+                 meta_encrypted: bool = False, meta: dict | None = None,
                  payload_len: int = 0):
         self.method = method
         self.encrypted = encrypted
@@ -33,7 +37,7 @@ class StegoHeader:
         self.kdf = kdf
         self.compression = compression
         self.meta_encrypted = meta_encrypted
-        self.meta: Dict = meta or {}
+        self.meta: dict = meta or {}
         self.payload_len = payload_len
 
     # ── Serialize ──
@@ -65,7 +69,7 @@ class StegoHeader:
 
     # ── Deserialize ──
     @staticmethod
-    def unpack(blob: bytes, decrypt_meta_fn=None) -> Tuple["StegoHeader", bytes]:
+    def unpack(blob: bytes, decrypt_meta_fn=None) -> tuple[StegoHeader, bytes]:
         if len(blob) < HEADER_FIXED_SIZE:
             raise HeaderError(f"Blob too short for header: {len(blob)} bytes")
         magic, ver, flags, mlen, crc, plen = struct.unpack("!IBBHII", blob[:HEADER_FIXED_SIZE])

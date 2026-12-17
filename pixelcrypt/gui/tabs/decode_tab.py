@@ -1,10 +1,21 @@
 # pixelcrypt/gui/tabs/decode_tab.py
 from __future__ import annotations
+
 from pathlib import Path
-from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLineEdit,
-                             QPushButton, QLabel, QGroupBox, QFileDialog)
-from pixelcrypt.gui.workers import DecodeWorker
+
+from PyQt6.QtWidgets import (
+    QFileDialog,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
+
 from pixelcrypt.gui.widgets.drop_area import DropArea
+from pixelcrypt.gui.workers import DecodeWorker
 
 
 class DecodeTab(QWidget):

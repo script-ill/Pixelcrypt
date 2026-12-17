@@ -1,15 +1,13 @@
 """Video frame-sampled LSB (ported from v4)."""
 from __future__ import annotations
 
-from typing import List
-
+from pixelcrypt.config import Config
+from pixelcrypt.constants import MediaType
+from pixelcrypt.exceptions import CapacityError, MediaError
 from pixelcrypt.methods import register_method
 from pixelcrypt.methods.base import StegoMethod
-from pixelcrypt.constants import MediaType
-from pixelcrypt.config import Config
 from pixelcrypt.utils import dependencies as deps
 from pixelcrypt.utils.bits import bits_to_bytes
-from pixelcrypt.exceptions import CapacityError, MediaError
 
 
 @register_method
@@ -36,7 +34,7 @@ class VideoFrameMethod(StegoMethod):
         frames_used = max(1, n // 10)
         return frames_used * w * h * 3
 
-    def embed(self, cover_path: str, bits: List[int], cfg: Config, out_path: str) -> None:
+    def embed(self, cover_path: str, bits: list[int], cfg: Config, out_path: str) -> None:
         deps.require("cv2", "opencv-python")
         import cv2
         cap = cv2.VideoCapture(cover_path)
@@ -72,7 +70,7 @@ class VideoFrameMethod(StegoMethod):
         if not cap.isOpened():
             raise MediaError(f"Could not open video: {stego_path}")
         skip = max(1, cfg.frame_skip)
-        bits: List[int] = []
+        bits: list[int] = []
         frame_no = 0
         while len(bits) < total_bits:
             ok, frame = cap.read()
@@ -89,6 +87,6 @@ class VideoFrameMethod(StegoMethod):
         return bits_to_bytes(bits)
 
 
-def np_bits(chunk: List[int]):
+def np_bits(chunk: list[int]):
     import numpy as np
     return np.asarray(chunk, dtype=np.uint8)

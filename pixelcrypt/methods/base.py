@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import List
 
 from pixelcrypt.config import Config
 from pixelcrypt.constants import MediaType
@@ -28,7 +27,7 @@ class StegoMethod(ABC):
         """Maximum number of payload bits this method can embed in the cover."""
 
     @abstractmethod
-    def embed(self, cover_path: str, bits: List[int], cfg: Config, out_path: str) -> None:
+    def embed(self, cover_path: str, bits: list[int], cfg: Config, out_path: str) -> None:
         """Embed bits into cover and write result to out_path."""
 
     @abstractmethod

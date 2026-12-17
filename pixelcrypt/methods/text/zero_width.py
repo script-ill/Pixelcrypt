@@ -6,14 +6,13 @@ most editors; survives copy/paste. NOT robust to re-typing or normalization.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import List
 
+from pixelcrypt.config import Config
+from pixelcrypt.constants import MediaType
+from pixelcrypt.exceptions import CapacityError, MediaError
 from pixelcrypt.methods import register_method
 from pixelcrypt.methods.base import StegoMethod
-from pixelcrypt.constants import MediaType
-from pixelcrypt.config import Config
 from pixelcrypt.utils.bits import bits_to_bytes
-from pixelcrypt.exceptions import CapacityError, MediaError
 
 ZW_ZERO = "\u200b"   # zero-width space
 ZW_ONE = "\u200c"    # zero-width non-joiner
@@ -34,7 +33,7 @@ class TextZeroWidthMethod(StegoMethod):
         words = len(p.read_text(encoding="utf-8", errors="ignore").split())
         return words * MAX_PER_WORD
 
-    def embed(self, cover_path: str, bits: List[int], cfg: Config,
+    def embed(self, cover_path: str, bits: list[int], cfg: Config,
               out_path: str) -> None:
         p = Path(cover_path)
         if not p.is_file():
@@ -46,7 +45,7 @@ class TextZeroWidthMethod(StegoMethod):
                 f"Payload needs {len(bits)} bits, text holds {len(words) * MAX_PER_WORD}")
 
         bi = 0
-        out: List[str] = []
+        out: list[str] = []
         for word in words:
             tail = ""
             while bi < len(bits) and len(tail) < MAX_PER_WORD:
@@ -64,7 +63,7 @@ class TextZeroWidthMethod(StegoMethod):
         if not p.is_file():
             raise MediaError(f"Text file not found: {stego_path}")
         text = p.read_text(encoding="utf-8", errors="ignore")
-        bits: List[int] = []
+        bits: list[int] = []
         for ch in text:
             if ch == ZW_ZERO:
                 bits.append(0)

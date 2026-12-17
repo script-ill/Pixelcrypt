@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from pixelcrypt.config import Config
-from pixelcrypt.core import encode, decode
+from pixelcrypt.core import decode, encode
 from pixelcrypt.methods import REGISTRY
 
 MENU = """

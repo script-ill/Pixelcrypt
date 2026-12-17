@@ -5,17 +5,14 @@ block-wise matrix DCT (8×8 DCT-II via matrix multiplication).
 """
 from __future__ import annotations
 
-from typing import List
-
 import numpy as np
 
+from pixelcrypt.config import Config
+from pixelcrypt.constants import MediaType
 from pixelcrypt.methods import register_method
 from pixelcrypt.methods.base import StegoMethod
-from pixelcrypt.constants import MediaType
-from pixelcrypt.config import Config
 from pixelcrypt.utils import dependencies as deps
 from pixelcrypt.utils.bits import bits_to_bytes
-from pixelcrypt.exceptions import CapacityError
 
 # Standard JPEG luminance quantization table
 Q_TABLE = np.array([
@@ -80,10 +77,10 @@ class DCTMethod(StegoMethod):
         ycbcr = np.array(img)
         return ycbcr[:, :, 0].astype(np.float64), ycbcr
 
-    def embed(self, cover_path: str, bits: List[int], cfg: Config, out_path: str) -> None:
+    def embed(self, cover_path: str, bits: list[int], cfg: Config, out_path: str) -> None:
         deps.require("PIL", "pillow"); deps.require("numpy", "numpy")
         from PIL import Image
-        y, ycbcr, shape = (*self._y_channel(cover_path), None)
+        y, ycbcr = self._y_channel(cover_path)
         h, w = y.shape
         blocks = _to_blocks(y)
         coeffs = np.round(_dct_blocks(blocks) / Q_TABLE).astype(np.int32)
@@ -122,12 +119,11 @@ class DCTMethod(StegoMethod):
     def extract(self, stego_path: str, total_bits: int, cfg: Config) -> bytes:
         deps.require("PIL", "pillow"); deps.require("numpy", "numpy")
         y, _ = self._y_channel(stego_path)
-        h, w = y.shape
         coeffs = np.round(_dct_blocks(_to_blocks(y)) / Q_TABLE).astype(np.int32)
         ac_mask = np.ones((8, 8), dtype=bool); ac_mask[0, 0] = False
         ac_positions = np.where(ac_mask.ravel())[0]
 
-        bits: List[int] = []
+        bits: list[int] = []
         for b in range(coeffs.shape[0]):
             if len(bits) >= total_bits:
                 break
